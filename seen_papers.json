@@ -1,66 +1,6 @@
 {
   "seen": [
     {
-      "id": "2608.26834",
-      "date": "2026-09-01",
-      "title": "Small-time annealed large deviations principle for one-dimensional diffusions in a random environment"
-    },
-    {
-      "id": "2608.29367",
-      "date": "2026-09-01",
-      "title": "Sharp Metric $X_p$ Inequalities via Martingales"
-    },
-    {
-      "id": "2608.26378",
-      "date": "2026-09-01",
-      "title": "Large Deviations for the Bose--Einstein Condensate of the Ideal Gas in the Canonical Ensemble"
-    },
-    {
-      "id": "2608.29468",
-      "date": "2026-09-01",
-      "title": "The Convergence Rate of Stochastic Tracking with Application to Optimal Execution"
-    },
-    {
-      "id": "2608.29473",
-      "date": "2026-09-01",
-      "title": "Stochastic Optimal Control of Hawkes Jump-Diffusion Systems"
-    },
-    {
-      "id": "1710.07481",
-      "date": "2026-09-01",
-      "title": "A regularity structure for rough volatility"
-    },
-    {
-      "id": "2609.03187",
-      "date": "2026-09-08",
-      "title": "Duality for a Martingale Transport Problem with Moment Constraints"
-    },
-    {
-      "id": "2609.01770",
-      "date": "2026-09-08",
-      "title": "Support of Dyson Brownian Motion"
-    },
-    {
-      "id": "2609.02682",
-      "date": "2026-09-08",
-      "title": "LDP for Tensor Forms"
-    },
-    {
-      "id": "2609.03443",
-      "date": "2026-09-08",
-      "title": "Beyond Straightness: Non-Crossing Flow Matching via Quantile AlignTree Coupling"
-    },
-    {
-      "id": "2609.01746",
-      "date": "2026-09-08",
-      "title": "CAT-Flow: Curvature-Adaptive sTeps for Flow Matching"
-    },
-    {
-      "id": "learning_representations_by_back_propaga",
-      "date": "2026-09-08",
-      "title": "Learning Representations by Back-Propagating Errors"
-    },
-    {
       "id": "2609.09480",
       "date": "2026-09-15",
       "title": "Gaussian Approximation for Multivariate Martingale Sums from Uniformly Ergodic Markov Chains"
