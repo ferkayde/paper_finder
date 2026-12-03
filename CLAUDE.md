@@ -143,6 +143,11 @@ repo (see recent commit history: `chore: update seen papers cache`).
   `MAX_ATTEMPTS` (3) it fails the job so GitHub emails a failure notice. The
   `attempt` input defaults to 1 for scheduled/manual runs. Any other non-zero
   exit fails immediately with no retry.
+- Manual runs have an optional free-text `header` input (e.g. why it's an extra
+  run that week). It reaches the script as the `DIGEST_HEADER` env var, is
+  rendered (HTML-escaped) as a note box at the top of the email, and is passed
+  along when the workflow re-dispatches itself after an arXiv block. Empty or
+  scheduled runs show nothing.
 
 ### Known limitations / behavior notes
 - Filters on `published` (original submission date), not `updated`. Papers

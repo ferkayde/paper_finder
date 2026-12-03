@@ -1215,8 +1215,10 @@ def _paper_text_block(i, p):
     return lines
 
 
-def render_text(new_papers, classic_papers, cutoff):
+def render_text(new_papers, classic_papers, cutoff, header=""):
     lines = [f"Weekly arXiv digest — since {cutoff.date()}", ""]
+    if header:
+        lines.extend([header, ""])
     for i, p in enumerate(classic_papers, 1):
         lines.extend(_paper_text_block(i, p))
     if new_papers:
@@ -1255,7 +1257,14 @@ def _paper_html_row(i, p):
         </div>"""
 
 
-def render_html(new_papers, classic_papers, cutoff):
+def render_html(new_papers, classic_papers, cutoff, header=""):
+    header_box = ""
+    if header:
+        header_box = f"""
+      <div style="margin:0 0 24px;padding:12px 14px;background:#fff8e1;
+                  border-left:3px solid #f0b429;font-size:14px;color:#333;
+                  white-space:pre-wrap">{html.escape(header)}</div>"""
+
     classic_rows = "".join(_paper_html_row(i, p) for i, p in enumerate(classic_papers, 1))
 
     new_section = ""
@@ -1275,6 +1284,7 @@ def render_html(new_papers, classic_papers, cutoff):
         Weekly arXiv digest</div>
       <div style="font-size:13px;color:#888;margin-bottom:24px">
         {len(classic_papers)} curated · {len(new_papers)} last week · since {cutoff.date()}</div>
+      {header_box}
       {classic_rows}
       {new_section}
       <div style="font-size:11px;color:#aaa;margin-top:18px">
@@ -1348,8 +1358,9 @@ def main():
 
     subject = (f"arXiv digest — {len(chosen_classics)} curated + {len(chosen_new)} new"
                f" ({dt.date.today():%b %d})")
-    text_body = render_text(chosen_new, chosen_classics, cutoff)
-    html_body = render_html(chosen_new, chosen_classics, cutoff)
+    header = os.environ.get("DIGEST_HEADER", "").strip()
+    text_body = render_text(chosen_new, chosen_classics, cutoff, header)
+    html_body = render_html(chosen_new, chosen_classics, cutoff, header)
 
     if args.dry_run or not os.environ.get("SMTP_USER"):
         print("\n" + "=" * 60 + "\n")
