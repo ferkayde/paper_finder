@@ -4,10 +4,19 @@ on:
   schedule:
     # 06:00 UTC every Tuesday = 09:00 Istanbul.
     - cron: "0 6 * * 2"
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      attempt:
+        description: "Retry counter (set automatically when arXiv blocks a run)"
+        default: "1"
 
 permissions:
   contents: write
+  actions: write
+
+env:
+  MAX_ATTEMPTS: 3
+  RETRY_DELAY_SECONDS: 3600
 
 jobs:
   digest:
@@ -20,17 +29,40 @@ jobs:
           python-version: "3.12"
 
       - name: Run digest
+        id: digest
         env:
           SMTP_USER: ${{ secrets.SMTP_USER }}
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
           MAIL_TO: ${{ secrets.MAIL_TO }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: python arxiv_digest.py --days 7
+        run: |
+          set +e
+          python arxiv_digest.py --days 7
+          code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          # 75 = arXiv blocked this runner's IP; the retry step below handles it.
+          if [ "$code" -ne 0 ] && [ "$code" -ne 75 ]; then exit "$code"; fi
 
       - name: Commit seen-papers cache
+        if: steps.digest.outputs.code == '0'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add seen_papers.json
           git diff --cached --quiet || git commit -m "chore: update seen papers cache [skip ci]"
           git push
+
+      - name: Retry on a fresh runner (arXiv blocked this one)
+        if: steps.digest.outputs.code == '75'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ATTEMPT: ${{ inputs.attempt || '1' }}
+        run: |
+          if [ "$ATTEMPT" -ge "$MAX_ATTEMPTS" ]; then
+            echo "::error::arXiv blocked every attempt ($ATTEMPT/$MAX_ATTEMPTS); giving up."
+            exit 1
+          fi
+          next=$((ATTEMPT + 1))
+          echo "arXiv blocked attempt $ATTEMPT; retrying as attempt $next in ${RETRY_DELAY_SECONDS}s"
+          sleep "$RETRY_DELAY_SECONDS"
+          gh workflow run weekly-digest.yml --ref "$GITHUB_REF_NAME" -f attempt="$next"

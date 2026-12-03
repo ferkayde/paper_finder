@@ -25,12 +25,14 @@ import argparse
 import datetime as dt
 import html
 import json
+import math
 import os
 import random
 import re
 import smtplib
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -743,6 +745,15 @@ CLASSIC_PAPERS = [
 PAGE_SIZE = 100
 MAX_PAGES = 5
 REQUEST_PAUSE = 3.0
+
+# arXiv sometimes refuses GitHub runner IPs outright (403/406/429). Stop after
+# a streak of such refusals instead of hammering it, and bail out with
+# EXIT_BLOCKED (which the workflow retries on a fresh runner) if too few
+# categories answered to make a meaningful digest.
+BLOCK_CODES = {403, 406, 429}
+BLOCK_ABORT_AFTER = 5
+MIN_CATEGORY_SUCCESS = 0.5
+EXIT_BLOCKED = 75
 USER_AGENT = "weekly-arxiv-digest/1.0 (personal research digest)"
 
 ANTHROPIC_MODEL = "claude-sonnet-4-6"
@@ -756,10 +767,30 @@ ARXIV_NS = "{http://arxiv.org/schemas/atom}"
 # Fetch + parse
 # ──────────────────────────────────────────────────────────────────────────
 
+class ArxivBlocked(Exception):
+    """arXiv keeps refusing our requests; stop sending more."""
+
+
+_block_streak = 0
+
+
 def _get(url):
+    global _block_streak
+    if _block_streak >= BLOCK_ABORT_AFTER:
+        raise ArxivBlocked(f"{_block_streak} consecutive refusals from arXiv")
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=60) as resp:
-        return resp.read()
+    try:
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            data = resp.read()
+    except urllib.error.HTTPError as e:
+        if e.code in BLOCK_CODES:
+            _block_streak += 1
+        raise
+    _block_streak = 0
+    return data
+
+
+_answered_categories = set()
 
 
 def fetch_category(cat, cutoff):
@@ -776,11 +807,14 @@ def fetch_category(cat, cutoff):
         url = f"{ARXIV_API}?{params}"
         try:
             raw = _get(url)
+        except ArxivBlocked:
+            break
         except Exception as e:                       # noqa: BLE001
             print(f"  ! fetch failed for {cat} page {page}: {e}", file=sys.stderr)
             time.sleep(REQUEST_PAUSE)
             continue
 
+        _answered_categories.add(cat)
         batch = parse_atom(raw, cat)
         if not batch:
             break
@@ -831,6 +865,8 @@ def _fetch_by_id(arxiv_id, retries=1):
                 p["score"] = score_paper(p)
                 p["is_classic"] = True
                 return p
+            return None
+        except ArxivBlocked:
             return None
         except Exception as e:                       # noqa: BLE001
             print(f"  ! fetch_by_id failed for {arxiv_id} "
@@ -1284,6 +1320,14 @@ def main():
         got = fetch_category(cat, cutoff)
         print(f"  {cat}: {len(got)} in window")
         all_papers.extend(got)
+
+    needed = max(1, math.ceil(len(CATEGORIES) * MIN_CATEGORY_SUCCESS))
+    if len(_answered_categories) < needed:
+        print(f"! arXiv blocked or unreachable: only {len(_answered_categories)}/"
+              f"{len(CATEGORIES)} categories answered (need {needed}). Not sending "
+              f"a digest or touching the seen cache; exiting {EXIT_BLOCKED} so the "
+              f"workflow can retry on a fresh runner.", file=sys.stderr)
+        sys.exit(EXIT_BLOCKED)
 
     seen_ids, seen_titles = load_seen()
     print(f"Loaded {len(seen_ids)} seen IDs from cache.")
