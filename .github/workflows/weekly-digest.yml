@@ -6,6 +6,10 @@ on:
     - cron: "0 6 * * 2"
   workflow_dispatch:
     inputs:
+      header:
+        description: "Optional note shown at the top of the email, e.g. why this is an extra run this week"
+        required: false
+        default: ""
       attempt:
         description: "Retry counter (set automatically when arXiv blocks a run)"
         default: "1"
@@ -35,6 +39,7 @@ jobs:
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
           MAIL_TO: ${{ secrets.MAIL_TO }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          DIGEST_HEADER: ${{ inputs.header }}
         run: |
           set +e
           python arxiv_digest.py --days 7
@@ -57,6 +62,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           ATTEMPT: ${{ inputs.attempt || '1' }}
+          HEADER: ${{ inputs.header }}
         run: |
           if [ "$ATTEMPT" -ge "$MAX_ATTEMPTS" ]; then
             echo "::error::arXiv blocked every attempt ($ATTEMPT/$MAX_ATTEMPTS); giving up."
@@ -65,4 +71,4 @@ jobs:
           next=$((ATTEMPT + 1))
           echo "arXiv blocked attempt $ATTEMPT; retrying as attempt $next in ${RETRY_DELAY_SECONDS}s"
           sleep "$RETRY_DELAY_SECONDS"
-          gh workflow run weekly-digest.yml --ref "$GITHUB_REF_NAME" -f attempt="$next"
+          gh workflow run weekly-digest.yml --ref "$GITHUB_REF_NAME" -f attempt="$next" -f header="$HEADER"
