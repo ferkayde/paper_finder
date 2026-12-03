@@ -54,7 +54,12 @@ All logic lives in `arxiv_digest.py`, run top to bottom by `main()`:
 1. `fetch_category(cat, cutoff)` — queries the arXiv API
    (`http://export.arxiv.org/api/query`) per category, newest-first, paging in
    blocks of `PAGE_SIZE` (100) up to `MAX_PAGES` (5) until it passes the date
-   cutoff. Returns only papers with `published >= cutoff`.
+   cutoff. Returns only papers with `published >= cutoff`. `_get()` counts
+   consecutive 403/406/429 responses (`BLOCK_CODES`); after
+   `BLOCK_ABORT_AFTER` (5) it raises `ArxivBlocked` and stops sending requests
+   for the rest of the run. After the category loop, `main()` exits with
+   code `EXIT_BLOCKED` (75) — before emailing or touching the seen cache — if
+   fewer than `MIN_CATEGORY_SUCCESS` (50%) of categories answered at all.
 2. `parse_atom(raw, queried_cat)` — parses the Atom XML with ElementTree into
    paper dicts: `id`, `title`, `summary`, `authors`, `published` (UTC
    datetime), `categories`, `abs_url`, `pdf_url`.
@@ -115,6 +120,8 @@ Everything tunable is in the `CONFIG` section at the top of `arxiv_digest.py`:
 - Seen-cache: `SEEN_CACHE` (`seen_papers.json`), `SEEN_MAX_WEEKS` (12),
   `SEEN_RECENT_WEEKS` (4).
 - Fetch: `PAGE_SIZE`, `MAX_PAGES`, `REQUEST_PAUSE`, `USER_AGENT`.
+- Block handling: `BLOCK_CODES`, `BLOCK_ABORT_AFTER` (5), `MIN_CATEGORY_SUCCESS`
+  (0.5), `EXIT_BLOCKED` (75; the workflow keys on this exact code).
 - `ANTHROPIC_MODEL` — model string for Claude-based selection + enrichment.
 
 ## Current state
@@ -129,7 +136,13 @@ repo (see recent commit history: `chore: update seen papers cache`).
 - Requires repo secrets: `SMTP_USER`, `SMTP_PASS` (Gmail app password),
   `MAIL_TO`, and optional `ANTHROPIC_API_KEY`.
 - Workflow has `contents: write` and commits `seen_papers.json` back to the
-  repo after each run (`[skip ci]` to avoid retriggering).
+  repo after each *successful* run (`[skip ci]` to avoid retriggering).
+- If the script exits 75 (arXiv blocked this runner), the workflow skips the
+  commit, sleeps `RETRY_DELAY_SECONDS` (1h) and re-dispatches itself with
+  `attempt+1` (needs `actions: write`) so it lands on a fresh runner IP; after
+  `MAX_ATTEMPTS` (3) it fails the job so GitHub emails a failure notice. The
+  `attempt` input defaults to 1 for scheduled/manual runs. Any other non-zero
+  exit fails immediately with no retry.
 
 ### Known limitations / behavior notes
 - Filters on `published` (original submission date), not `updated`. Papers
@@ -145,15 +158,18 @@ repo (see recent commit history: `chore: update seen papers cache`).
 - `select_classics()` reuses the same `random.Random(week)` seed across runs
   within a week, so re-running the Action manually mid-week reproduces the
   same classic order (not a new random one) unless `CLASSIC_PAPERS` changed.
-- **arXiv has been intermittently rate-limiting/blocking the GitHub-hosted
-  runner's IP** (`429 Too Many Requests` on 2026-09-15, `406 Not Acceptable`
-  on 2026-09-22 — different codes each time, consistent with anti-scraper
-  measures against shared CI IP ranges rather than a one-off blip). This can
-  still fail an entire category fetch or the live classic-id fetch; the
-  classic pick now retries once and falls back through the week's shuffle
-  (see pipeline step 6) so a transient block no longer zeroes out that week's
-  curated pick, but a fetch_category() failure still just yields fewer
-  candidate papers for that category with no retry.
+- **arXiv intermittently refuses GitHub-hosted runner IPs** (`429` on
+  2026-09-15, `406` on 2026-09-22, `403` on every request on 2026-12-02, which
+  produced a "1 curated + 0 new" email). Diagnostic runs on 2026-12-03 showed
+  the same endpoints (API, RSS, listing pages) answered 200 from other runners,
+  including with the script's exact `urllib` request shape — so it is
+  per-runner-IP/time, not request format or URL. Mitigations in place: early
+  abort after a refusal streak, exit 75 with no email/cache write when most
+  categories fail, workflow re-run on a fresh runner (see Deployment status),
+  and the classic pick retries once then falls back through the week's shuffle
+  (pipeline step 6; pre-arXiv dict entries need no network). A *partial*
+  block (some categories answer, others don't) still yields a digest built
+  from whatever answered.
 
 ## Roadmap (in priority order)
 
