@@ -369,6 +369,36 @@
       "id": "hypoelliptic_second_order_differential_e",
       "date": "2026-11-24",
       "title": "Hypoelliptic Second Order Differential Equations"
+    },
+    {
+      "id": "2611.41126",
+      "date": "2026-12-03",
+      "title": "Extreme Value Theory for discrete time samplings of weakly dissipative SDEs by classical operator perturbation theory"
+    },
+    {
+      "id": "2611.36519",
+      "date": "2026-12-03",
+      "title": "A truncated-moment Berry-Esseen bound for dependency graphs"
+    },
+    {
+      "id": "2612.04286",
+      "date": "2026-12-03",
+      "title": "A Novel Transport Divergence with Applications to Strong Coupling Inequalities and Efficient Concentration Inequalities"
+    },
+    {
+      "id": "2612.02640",
+      "date": "2026-12-03",
+      "title": "Enabling Denoising Score Matching Type Training for Manifold Diffusion Model via Momentum and Splitting"
+    },
+    {
+      "id": "2612.03947",
+      "date": "2026-12-03",
+      "title": "VolSDEFactor: Learning Symbolic Factors for Stochastic Volatility Forecasting"
+    },
+    {
+      "id": "1109.1880",
+      "date": "2026-12-03",
+      "title": "Fundamentals of Stein's method"
     }
   ]
 }
