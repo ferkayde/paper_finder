@@ -399,6 +399,36 @@
       "id": "1109.1880",
       "date": "2026-12-03",
       "title": "Fundamentals of Stein's method"
+    },
+    {
+      "id": "2612.05957",
+      "date": "2026-12-08",
+      "title": "Sharp Berry-Esseen bounds for weakly dependent sums under Bartlett studentization"
+    },
+    {
+      "id": "2612.07081",
+      "date": "2026-12-08",
+      "title": "Normalized and self-normalized Cram\u00e9r-type moderate deviations for stochastic gradient descent"
+    },
+    {
+      "id": "2612.09246",
+      "date": "2026-12-08",
+      "title": "Uniform and nonuniform Berry-Esseen bounds for Studentized sums and U-statistics under weak dependence"
+    },
+    {
+      "id": "2612.05357",
+      "date": "2026-12-08",
+      "title": "Mean-Reverting Neural Controlled Stochastic Differential Equations for Financial Volatility Forecasting"
+    },
+    {
+      "id": "2612.11087",
+      "date": "2026-12-08",
+      "title": "Generative Modeling via Nonparametric Kernel Score Matching"
+    },
+    {
+      "id": "stochastic_problems_in_physics_and_astro",
+      "date": "2026-12-08",
+      "title": "Stochastic Problems in Physics and Astronomy"
     }
   ]
 }
