@@ -1,111 +1,6 @@
 {
   "seen": [
     {
-      "id": "2609.09480",
-      "date": "2026-09-15",
-      "title": "Gaussian Approximation for Multivariate Martingale Sums from Uniformly Ergodic Markov Chains"
-    },
-    {
-      "id": "2609.09436",
-      "date": "2026-09-15",
-      "title": "MiNCE: Nonparametric, Strongly Consistent Confidence Envelopes for Band-Limited Functions and their Smoothed Spectra"
-    },
-    {
-      "id": "2609.08564",
-      "date": "2026-09-15",
-      "title": "Non-Adaptive 1-Bit Mean Estimation: Minimax Rates and the Sample-Interval Tradeoff"
-    },
-    {
-      "id": "2609.08981",
-      "date": "2026-09-15",
-      "title": "Transformers as In-Context Samplers: From Closed-Form Diffusion to Estimation-Free Sampling"
-    },
-    {
-      "id": "2609.09473",
-      "date": "2026-09-15",
-      "title": "Mode Coverage in Normalizing Flow Boltzmann Generators via Log-Ratio Variation"
-    },
-    {
-      "id": "2609.13961",
-      "date": "2026-09-15",
-      "title": "Yet another asymptotic formula for implied volatility"
-    },
-    {
-      "id": "2609.12666",
-      "date": "2026-09-15",
-      "title": "Exact calibration of structural models via time-change"
-    },
-    {
-      "id": "2609.14212",
-      "date": "2026-09-15",
-      "title": "Gaussian Normalized Coordinates and Risk-Neutral CDF Deformations"
-    },
-    {
-      "id": "2609.09470",
-      "date": "2026-09-15",
-      "title": "Geometric and Arithmetic Likelihood Aggregation for Diffusions with Heterogeneous Volatility"
-    },
-    {
-      "id": "2609.13715",
-      "date": "2026-09-15",
-      "title": "Event-Time Order-Flow Memory, Operational-Time Impact, and Subordinated Market Observables"
-    },
-    {
-      "id": "2609.21890",
-      "date": "2026-09-22",
-      "title": "Local large deviations for triangles in sparse random graphs"
-    },
-    {
-      "id": "2609.24731",
-      "date": "2026-09-22",
-      "title": "A large deviation principle for the Gaussian beta ensemble in the high temperature regime"
-    },
-    {
-      "id": "2609.21687",
-      "date": "2026-09-22",
-      "title": "Coverage probability of the planar Brownian convex hull"
-    },
-    {
-      "id": "2609.22639",
-      "date": "2026-09-22",
-      "title": "Adapting Pairs Trading to Gambling Markets A Case Study of the U.S. Presidential Election"
-    },
-    {
-      "id": "2609.24117",
-      "date": "2026-09-22",
-      "title": "PAC-Bayesian Meta-Learning for Few-Shot Identification of Linear Dynamical Systems"
-    },
-    {
-      "id": "2609.24740",
-      "date": "2026-09-22",
-      "title": "Sticky Brownian Motion with a Locally Finite Atomic Sticky Measure"
-    },
-    {
-      "id": "2609.23098",
-      "date": "2026-09-22",
-      "title": "A short operator proof of Hoeffding inequalities for Markov chains"
-    },
-    {
-      "id": "2609.22499",
-      "date": "2026-09-22",
-      "title": "Conditional Stable Laws and Rare-Event Limits for Absorbing Markov Chains"
-    },
-    {
-      "id": "2609.23383",
-      "date": "2026-09-22",
-      "title": "Bayesian Filtering in Physical Systems via Test-time Trained Flow Matching"
-    },
-    {
-      "id": "2609.21232",
-      "date": "2026-09-22",
-      "title": "Stochastic Mortality Model with Fractional L\u00e9vy Dynamics"
-    },
-    {
-      "id": "2006.11239",
-      "date": "2026-09-22",
-      "title": "Denoising Diffusion Probabilistic Models"
-    },
-    {
       "id": "2609.33435",
       "date": "2026-09-29",
       "title": "Berry--Esseen theorems, LLT, Edgeworth expansions, and large deviations for Locally Stationary Markov Chains"
@@ -429,6 +324,36 @@
       "id": "stochastic_problems_in_physics_and_astro",
       "date": "2026-12-08",
       "title": "Stochastic Problems in Physics and Astronomy"
+    },
+    {
+      "id": "2612.14432",
+      "date": "2026-12-16",
+      "title": "Large deviations of temporal averages of backward Euler--Maruyama for SDEs with bounded multiplicative noise"
+    },
+    {
+      "id": "2612.18228",
+      "date": "2026-12-16",
+      "title": "Wasserstein rates in the multivariate martingale central limit theorem"
+    },
+    {
+      "id": "2612.17288",
+      "date": "2026-12-16",
+      "title": "Gaussian Fluctuations of Measurable Observables of Stochastic Partial Differential Equations"
+    },
+    {
+      "id": "2612.17252",
+      "date": "2026-12-16",
+      "title": "Which SDE Does Bridge Matching Learn from Time Series?"
+    },
+    {
+      "id": "2612.16505",
+      "date": "2026-12-16",
+      "title": "Spectral Bias in Diffusion Models for 2-D Turbulence: A Signal-to-Noise Analysis of High-Wavenumber Reconstruction"
+    },
+    {
+      "id": "1806.07366",
+      "date": "2026-12-16",
+      "title": "Neural Ordinary Differential Equations"
     }
   ]
 }
